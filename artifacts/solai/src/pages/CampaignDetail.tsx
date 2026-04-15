@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Activity, Pause, Play, Settings, Bot, Layout, MessageSquare, ShoppingCart, ExternalLink, Send, User, ChevronRight } from "lucide-react";
+import { Activity, Pause, Play, Settings, Bot, Layout, MessageSquare, ShoppingCart, ExternalLink, Send, User, ChevronRight, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState, useRef, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
