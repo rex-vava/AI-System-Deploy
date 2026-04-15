@@ -3,13 +3,26 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: SolAI – Autonomous Ad Engine API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: campaigns
+    description: Campaign management
+  - name: agents
+    description: Agent operations
+  - name: creatives
+    description: Ad creatives
+  - name: messages
+    description: Conversational sales chat
+  - name: orders
+    description: Order management
+  - name: dashboard
+    description: Dashboard summaries
+
 paths:
   /healthz:
     get:
@@ -24,6 +37,290 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /campaigns:
+    get:
+      operationId: listCampaigns
+      tags: [campaigns]
+      summary: List all campaigns
+      responses:
+        "200":
+          description: List of campaigns
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Campaign"
+    post:
+      operationId: createCampaign
+      tags: [campaigns]
+      summary: Create a new campaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCampaignBody"
+      responses:
+        "201":
+          description: Campaign created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Campaign"
+
+  /campaigns/{id}:
+    get:
+      operationId: getCampaign
+      tags: [campaigns]
+      summary: Get campaign by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Campaign
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Campaign"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateCampaign
+      tags: [campaigns]
+      summary: Update campaign
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCampaignBody"
+      responses:
+        "200":
+          description: Updated campaign
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Campaign"
+
+  /campaigns/{id}/pause:
+    post:
+      operationId: pauseCampaign
+      tags: [campaigns]
+      summary: Pause a campaign
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Campaign paused
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Campaign"
+
+  /campaigns/{id}/resume:
+    post:
+      operationId: resumeCampaign
+      tags: [campaigns]
+      summary: Resume a paused campaign
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Campaign resumed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Campaign"
+
+  /campaigns/{id}/agents:
+    get:
+      operationId: getCampaignAgents
+      tags: [agents]
+      summary: Get all agent activity logs for a campaign
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Agent logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgentLog"
+
+  /campaigns/{id}/creatives:
+    get:
+      operationId: getCampaignCreatives
+      tags: [creatives]
+      summary: Get creatives for a campaign
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Creatives
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Creative"
+
+  /campaigns/{id}/messages:
+    get:
+      operationId: getCampaignMessages
+      tags: [messages]
+      summary: Get conversational sales messages for a campaign
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message to the sales agent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageBody"
+      responses:
+        "200":
+          description: Agent reply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /campaigns/{id}/orders:
+    get:
+      operationId: getCampaignOrders
+      tags: [orders]
+      summary: Get orders captured for a campaign
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+
+  /campaigns/{id}/budget-allocation:
+    get:
+      operationId: getBudgetAllocation
+      tags: [campaigns]
+      summary: Get real-time budget allocation across platforms
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Budget allocation breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetAllocation"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get overall dashboard summary metrics
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent agent activity across all campaigns
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/platform-performance:
+    get:
+      operationId: getPlatformPerformance
+      tags: [dashboard]
+      summary: Get performance metrics per ad platform
+      responses:
+        "200":
+          description: Platform performance breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlatformPerformance"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +331,406 @@ components:
       required:
         - status
 
+    Campaign:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        productName:
+          type: string
+        productDescription:
+          type: string
+        productImageUrl:
+          type: ["string", "null"]
+        totalBudget:
+          type: number
+        spentBudget:
+          type: number
+        dailyBudget:
+          type: number
+        targetAudience:
+          type: string
+        platforms:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [draft, active, paused, completed]
+        roas:
+          type: ["number", "null"]
+        impressions:
+          type: integer
+        clicks:
+          type: integer
+        conversions:
+          type: integer
+        revenue:
+          type: number
+        ctr:
+          type: ["number", "null"]
+        cpc:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - name
+        - productName
+        - productDescription
+        - productImageUrl
+        - totalBudget
+        - spentBudget
+        - dailyBudget
+        - targetAudience
+        - platforms
+        - status
+        - roas
+        - impressions
+        - clicks
+        - conversions
+        - revenue
+        - ctr
+        - cpc
+        - createdAt
+        - updatedAt
+
+    CreateCampaignBody:
+      type: object
+      properties:
+        name:
+          type: string
+        productName:
+          type: string
+        productDescription:
+          type: string
+        productImageUrl:
+          type: ["string", "null"]
+        totalBudget:
+          type: number
+        dailyBudget:
+          type: number
+        targetAudience:
+          type: string
+        platforms:
+          type: array
+          items:
+            type: string
+      required:
+        - name
+        - productName
+        - productDescription
+        - totalBudget
+        - dailyBudget
+        - targetAudience
+        - platforms
+
+    UpdateCampaignBody:
+      type: object
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+          enum: [draft, active, paused, completed]
+        dailyBudget:
+          type: number
+        targetAudience:
+          type: string
+
+    AgentLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        campaignId:
+          type: integer
+        agentName:
+          type: string
+          enum: [campaign_planner, creative_generator, optimizer, sales_agent, order_handoff]
+        agentDisplayName:
+          type: string
+        action:
+          type: string
+        details:
+          type: string
+        status:
+          type: string
+          enum: [running, completed, failed]
+        createdAt:
+          type: string
+      required:
+        - id
+        - campaignId
+        - agentName
+        - agentDisplayName
+        - action
+        - details
+        - status
+        - createdAt
+
+    Creative:
+      type: object
+      properties:
+        id:
+          type: integer
+        campaignId:
+          type: integer
+        platform:
+          type: string
+        format:
+          type: string
+        headline:
+          type: string
+        copyText:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        ctr:
+          type: ["number", "null"]
+        impressions:
+          type: integer
+        clicks:
+          type: integer
+        status:
+          type: string
+          enum: [generating, active, paused, rejected]
+        createdAt:
+          type: string
+      required:
+        - id
+        - campaignId
+        - platform
+        - format
+        - headline
+        - copyText
+        - imageUrl
+        - ctr
+        - impressions
+        - clicks
+        - status
+        - createdAt
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        campaignId:
+          type: integer
+        role:
+          type: string
+          enum: [user, agent]
+        content:
+          type: string
+        leadName:
+          type: ["string", "null"]
+        leadEmail:
+          type: ["string", "null"]
+        intent:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - campaignId
+        - role
+        - content
+        - leadName
+        - leadEmail
+        - intent
+        - createdAt
+
+    SendMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+        leadName:
+          type: ["string", "null"]
+        leadEmail:
+          type: ["string", "null"]
+      required:
+        - content
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+        campaignId:
+          type: integer
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        productName:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed, shipped, delivered, cancelled]
+        stripePaymentId:
+          type: ["string", "null"]
+        platform:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - campaignId
+        - customerName
+        - customerEmail
+        - productName
+        - amount
+        - currency
+        - status
+        - stripePaymentId
+        - platform
+        - createdAt
+
+    BudgetAllocation:
+      type: object
+      properties:
+        campaignId:
+          type: integer
+        totalBudget:
+          type: number
+        spentBudget:
+          type: number
+        remainingBudget:
+          type: number
+        allocations:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlatformAllocation"
+      required:
+        - campaignId
+        - totalBudget
+        - spentBudget
+        - remainingBudget
+        - allocations
+
+    PlatformAllocation:
+      type: object
+      properties:
+        platform:
+          type: string
+        allocated:
+          type: number
+        spent:
+          type: number
+        roas:
+          type: ["number", "null"]
+        impressions:
+          type: integer
+        conversions:
+          type: integer
+      required:
+        - platform
+        - allocated
+        - spent
+        - roas
+        - impressions
+        - conversions
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalCampaigns:
+          type: integer
+        activeCampaigns:
+          type: integer
+        totalRevenue:
+          type: number
+        totalAdSpend:
+          type: number
+        averageRoas:
+          type: number
+        totalOrders:
+          type: integer
+        totalImpressions:
+          type: integer
+        totalConversions:
+          type: integer
+        roasChange:
+          type: number
+        revenueChange:
+          type: number
+        ordersChange:
+          type: number
+      required:
+        - totalCampaigns
+        - activeCampaigns
+        - totalRevenue
+        - totalAdSpend
+        - averageRoas
+        - totalOrders
+        - totalImpressions
+        - totalConversions
+        - roasChange
+        - revenueChange
+        - ordersChange
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        campaignId:
+          type: integer
+        campaignName:
+          type: string
+        agentDisplayName:
+          type: string
+        action:
+          type: string
+        status:
+          type: string
+          enum: [running, completed, failed]
+        createdAt:
+          type: string
+      required:
+        - id
+        - campaignId
+        - campaignName
+        - agentDisplayName
+        - action
+        - status
+        - createdAt
+
+    PlatformPerformance:
+      type: object
+      properties:
+        platform:
+          type: string
+        spend:
+          type: number
+        revenue:
+          type: number
+        roas:
+          type: number
+        impressions:
+          type: integer
+        clicks:
+          type: integer
+        conversions:
+          type: integer
+        ctr:
+          type: number
+      required:
+        - platform
+        - spend
+        - revenue
+        - roas
+        - impressions
+        - clicks
+        - conversions
+        - ctr

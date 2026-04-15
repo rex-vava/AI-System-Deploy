@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "SolAI – Autonomous Ad Engine"
+version = "1.0.0"
+id = "artifacts/solai"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23575
+
+[services.development]
+run = "pnpm --filter @workspace/solai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/solai", "run", "build" ]
+publicDir = "artifacts/solai/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23575"
+BASE_PATH = "/"
